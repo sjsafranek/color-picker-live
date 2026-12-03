@@ -265,7 +265,7 @@
      * @param {number} r - Red (0-255)
      * @param {number} g - Green (0-255)
      * @param {number} b - Blue (0-255)
-     * @returns {{ h: number, s: number, l: number }}
+     * @returns { h: number, s: number, l: number }
      */
     function rgb2hsl(r, g, b) {
         r /= 255;
@@ -461,14 +461,14 @@
 
     // Attach copy button listeners
     document.querySelectorAll('.cp').forEach(button => 
-        button.addEventListener('click', async (event) => { 
-            const value = current[b.dataset.c];
+        button.addEventListener('click', async (event) => {
+            const value = current[button.dataset.c];
             if (!value) return;
             try {
                 await navigator.clipboard.writeText(value);
-                const text = b.textContent;
-                b.textContent='Copied';
-                setTimeout(() => b.textContent = text, 1200);
+                const text = button.textContent;
+                button.textContent='Copied';
+                setTimeout(() => button.textContent = text, 1200);
             }
             catch(e){
                 displayMessage('Copy isn’t available here. Select the value instead.');
