@@ -260,17 +260,27 @@
     }
 
 
-    function toHsl(r,g,b){
-        r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
-        if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);
-            h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}
-        return[Math.round(h),Math.round(s*100),Math.round(l*100)];
+    function rgb2hsl(r,g,b){
+        r/=255;
+        g/=255;
+        b/=255;
+        const mx=Math.max(r,g,b),
+              mn=Math.min(r,g,b),
+              l=(mx+mn)/2;
+        let h=0, 
+            s=0;
+        if (mx!==mn) {
+            const d = mx-mn;
+                  s = l>.5?d/(2-mx-mn):d/(mx+mn);
+            h = mx===r ? (g-b)/d+(g<b?6:0) : mx===g ? (b-r)/d+2 : (r-g)/d+4;
+            h *= 60;
+        }
+        return [Math.round(h), Math.round(s*100), Math.round(l*100)];
     }
 
     /* ---------- Camera ---------- */
-    function msg(t){
-        console.log(t);
-        $('msg').textContent=t||''
+    function displayMessage(message){
+        $('msg').textContent = message || '';
         if (!$('msg').textContent) $('msg').hidden = true;
     }
 
@@ -318,7 +328,7 @@
             showShot();
             stage.classList.remove('picked');
         };
-        img.onerror=()=>msg('That file couldn’t be opened as an image.');
+        img.onerror=()=>displayMessage('That file couldn’t be opened as an image.');
         img.src=URL.createObjectURL(f);e.target.value='';
     };
 
@@ -363,48 +373,62 @@
         show(R,G,B);
     }
 
-    function show(r,g,b){
-        $('chip').hidden = false;
-        const hex='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
-        const[h,s,l]=toHsl(r,g,b), name=getColorName(r,g,b);
-        current={
-            hex,
-            rgb:`rgb(${r}, ${g}, ${b})`,
-            hsl:`hsl(${h}, ${s}%, ${l}%)`
-        };
-        $('sw').style.background=hex;
-        $('name').textContent = name.best;
-        $('category').textContent = name.category;
-        $('near').textContent=name.exact?'Very close match':'Closest named color'+(name.second?'. Also near '+name.second+'.':'.');
-        $('hex').textContent=hex;
-        $('rgb').textContent=`${r}, ${g}, ${b}`;
-        $('hsl').textContent=`${h}°, ${s}%, ${l}%`;
+    function rgb2hex(r, g, b) {
+        return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
     }
 
-    canvas.addEventListener('pointerdown',e=>{
-        picking=true;
-        canvas.setPointerCapture(e.pointerId);
-        pick(e);
+    function show(r,g,b) {
+        $('chip').hidden = false;
+        const hex = rgb2hex(r,g,b);
+        const [h,s,l] = rgb2hsl(r,g,b);
+        const name = getColorName(r,g,b);
+        current = {
+            hex,
+            rgb: `rgb(${r}, ${g}, ${b})`,
+            hsl: `hsl(${h}, ${s}%, ${l}%)`
+        };
+        $('sw').style.background = hex;
+        $('name').textContent = name.best;
+        $('category').textContent = name.category;
+        $('near').textContent = name.exact ? 
+            'Very close match' : 
+            'Closest named color' + ( name.second ? `. Also near ${name.second}.` : '.');
+        $('hex').textContent = hex;
+        $('rgb').textContent = `${r}, ${g}, ${b}`;
+        $('hsl').textContent = `${h}°, ${s}%, ${l}%`;
+    }
+
+    // Attach canvas event listeners
+    canvas.addEventListener('pointerdown', (event) => {
+        picking = true;
+        canvas.setPointerCapture(event.pointerId);
+        pick(event);
     });
-    canvas.addEventListener('pointermove',e=>{
-        if(picking) pick(e);
+    canvas.addEventListener('pointermove', (event) => {
+        if (picking) pick(event);
     });
-    canvas.addEventListener('pointerup',()=>picking=false);
-    canvas.addEventListener('pointercancel',()=>picking=false);
+    ['pointerup', 'pointercancel'].forEach((eventName) => {
+        canvas.addEventListener(eventName, (event) => {
+            picking = false;
+        });
+    });
 
     // Attach copy button listeners
-    document.querySelectorAll('.cp').forEach(b => 
-        b.onclick=async()=>{
-            const t=current[b.dataset.c];if(!t)return;
-            try{
-                await navigator.clipboard.writeText(t);
-                const o=b.textContent;
+    document.querySelectorAll('.cp').forEach(button => 
+        button.addEventListener('click', async (event) => { 
+            const value = current[b.dataset.c];
+            if (!value) return;
+            try {
+                await navigator.clipboard.writeText(value);
+                const text = b.textContent;
                 b.textContent='Copied';
-                setTimeout(()=>b.textContent=o,1200);
+                setTimeout(() => b.textContent = text, 1200);
             }
-            catch(e){msg('Copy isn’t available here. Select the value instead.');
-        }
-    });
+            catch(e){
+                displayMessage('Copy isn’t available here. Select the value instead.');
+            }
+        })
+    );
     </script>
 </body>
 </html>
