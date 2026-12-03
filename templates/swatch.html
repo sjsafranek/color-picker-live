@@ -151,7 +151,7 @@
             <div class="sw" id="sw"></div>
             <div class="info">
                 <h2 class="slop-h2" id="name">No color yet</h2>
-                <h3 class="slop-h3" id="category"></h3>
+                <h3 class="slop-h3" id="category" hidden></h3>
                 <p class="slop-muted" id="near">Tap or drag on your photo to pick a pixel.</p>
                 <dl>
                     <dt>Hex</dt>
@@ -205,12 +205,20 @@
             });
 
     function lab(r,g,b){
-        const f=v=>{v/=255;return v>.04045?Math.pow((v+.055)/1.055,2.4):v/12.92};
-        const R=f(r),G=f(g),B=f(b);
-        let x=(R*.4124+G*.3576+B*.1805)/.95047, y=R*.2126+G*.7152+B*.0722, z=(R*.0193+G*.1192+B*.9505)/1.08883;
-        const t=v=>v>.008856?Math.cbrt(v):7.787*v+16/116;
-        x=t(x);y=t(y);z=t(z);
-        return[116*y-16,500*(x-y),200*(y-z)];
+        const f=v=> { v/=255; return v > .04045 ? Math.pow((v+.055)/1.055,2.4) : v/12.92 };
+        const R=f(r), G=f(g), B=f(b);
+        let x = (R*.4124+G*.3576+B*.1805)/.95047, 
+            y = R*.2126+G*.7152+B*.0722, 
+            z = (R*.0193+G*.1192+B*.9505)/1.08883;
+        const t=v=> v > .008856 ? Math.cbrt(v) : 7.787*v+16/116;
+        x=t(x);
+        y=t(y);
+        z=t(z);
+        return[
+            116 * y - 16, 
+            500 * (x - y), 
+            200 * (y - z)
+        ];
     }
 
     function getColorName(r,g,b){
@@ -227,27 +235,27 @@
     function _getColorName(r,g,b, colors){
         const L = lab(r,g,b);
         let best = null, 
-            bd = 1e9,
+            best_distance = 1e9,
             second = null,
-            sd = 1e9;
+            second_distance = 1e9;
 
-        for (const c of colors) {
-            const d=(c.lab[0]-L[0])**2+(c.lab[1]-L[1])**2+(c.lab[2]-L[2])**2;
-            if (d < bd) {
-                second=best;
-                sd=bd;
-                best=c;
-                bd=d;
+        for (const color of colors) {
+            const distance = (color.lab[0]-L[0])**2 + (color.lab[1]-L[1])**2 + (color.lab[2]-L[2])**2;
+            if (distance < best_distance) {
+                second = best;
+                second_distance = best_distance;
+                best = color;
+                best_distance = distance;
             }
-            else if (d < sd) {
-                second=c;
-                sd=d
+            else if (distance < second_distance) {
+                second = color;
+                second_distance = distance
             }
         }
         return {
             best: best.name,
             second: second && second.name,
-            exact: bd<4
+            exact: best_distance < 4
         };
     }
 
