@@ -126,13 +126,14 @@
     <main>
         <div>
             <h1 class="slop-h1 slop-text-gradient-animated center-text">Swatch</h1>
-            <p class="slop-muted">🌈 Point your camera, take a photo, tap any spot to name its color.</p>
         </div>
 
         <div class="stage" id="stage">
             <!-- <div class="empty" id="empty">Start the camera, or choose a photo.</div> -->
             <!-- <video id="video" playsinline muted></video> -->
-            <div class="empty" id="empty">Choose a photo.</div>
+            <div class="empty" id="empty">
+                <p class="slop-muted">🌈 Point your camera, take a photo, tap any spot to name its color.</p>
+            </div>
             <canvas id="canvas"></canvas>
             <div id="mark"></div>
         </div>
