@@ -7,8 +7,6 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Crect width='64' height='64' rx='14'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='32' height='32' fill='%23e2725b'/%3E%3Crect x='32' width='32' height='32' fill='%23e1ad01'/%3E%3Crect y='32' width='32' height='32' fill='%230047ab'/%3E%3Crect x='32' y='32' width='32' height='32' fill='%239caf88'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%23000' stroke-width='8'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
 
     <title>Swatch – Camera Color Picker</title>
-    
-    <!-- <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap"> -->
 
     <link rel="stylesheet" href="/static/slopstrap-v4.2.0/slopstrap.css" crossorigin="">
     <script defer src="/static/slopstrap-v4.2.0/slopstrap.js"></script>
@@ -193,6 +191,18 @@
                 };
             });
 
+    const CSS_NAMES = CSS_COLOR_NAMES
+            .map(item => {
+                const[color_hex, name] = item;
+                const r = parseInt(color_hex.slice(0,2),16);
+                const g = parseInt(color_hex.slice(2,4),16);
+                const b = parseInt(color_hex.slice(4,6),16);
+                return {
+                    name: name,
+                    lab: lab(r,g,b)
+                };
+            });
+
     function lab(r,g,b){
         const f=v=>{v/=255;return v>.04045?Math.pow((v+.055)/1.055,2.4):v/12.92};
         const R=f(r),G=f(g),B=f(b);
@@ -202,14 +212,25 @@
         return[116*y-16,500*(x-y),200*(y-z)];
     }
 
-    function nameOf(r,g,b){
+    function getColorName(r,g,b){
+        let closest = _getColorName(r,g,b, NAMES);
+        let category = _getColorName(r,g,b, CSS_NAMES);
+        return {
+            best = closest.best,
+            second = closest.second,
+            exact = closest.exact,
+            category = category.best
+        };
+    }
+
+    function _getCLosestColorName(r,g,b, colors){
         const L = lab(r,g,b);
         let best = null, 
             bd = 1e9,
             second = null,
             sd = 1e9;
 
-        for (const c of NAMES) {
+        for (const c of colors) {
             const d=(c.lab[0]-L[0])**2+(c.lab[1]-L[1])**2+(c.lab[2]-L[2])**2;
             if (d < bd) {
                 second=best;
@@ -228,6 +249,7 @@
             exact: bd<4
         };
     }
+
 
     function toHsl(r,g,b){
         r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
@@ -298,40 +320,65 @@
 
     function pick(ev){
         const rect=canvas.getBoundingClientRect();
-        const cw=canvas.width,ch=canvas.height,scale=Math.min(rect.width/cw,rect.height/ch);
-        const dw=cw*scale,dh=ch*scale,ox=rect.left+(rect.width-dw)/2,oy=rect.top+(rect.height-dh)/2;
-        let px=(ev.clientX-ox)/scale,py=(ev.clientY-oy)/scale;
-        px=Math.max(0,Math.min(cw-1,px));py=Math.max(0,Math.min(ch-1,py));
+        const cw=canvas.width,
+              ch=canvas.height,
+              scale=Math.min(rect.width/cw,rect.height/ch);
+        const dw=cw*scale,
+              dh=ch*scale,
+              ox=rect.left+(rect.width-dw)/2,
+              oy=rect.top+(rect.height-dh)/2;
+        let px=(ev.clientX-ox)/scale,
+            py=(ev.clientY-oy)/scale;
+        px=Math.max(0,Math.min(cw-1,px));
+        py=Math.max(0,Math.min(ch-1,py));
         const r=Math.max(2,Math.round(Math.max(cw,ch)/400)); // average a small patch to reduce sensor noise
-        const x0=Math.max(0,Math.round(px)-r),y0=Math.max(0,Math.round(py)-r);
-        const w=Math.min(cw-x0,r*2+1),h=Math.min(ch-y0,r*2+1);
-        const d=ctx.getImageData(x0,y0,w,h).data;let R=0,G=0,B=0,n=d.length/4;
-        for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2]}
-        R=Math.round(R/n);G=Math.round(G/n);B=Math.round(B/n);
-        const m=$('mark'),sr=stage.getBoundingClientRect();
-        m.style.left=(ox-sr.left+px*scale)+'px';m.style.top=(oy-sr.top+py*scale)+'px';
-        stage.classList.add('picked');show(R,G,B);
+        const x0=Math.max(0,Math.round(px)-r),
+              y0=Math.max(0,Math.round(py)-r);
+        const w=Math.min(cw-x0,r*2+1),
+              h=Math.min(ch-y0,r*2+1);
+        const d=ctx.getImageData(x0,y0,w,h).data;
+        let R=0,G=0,B=0,n=d.length/4;
+        for(let i=0;i<d.length;i+=4){
+            R+=d[i];
+            G+=d[i+1];
+            B+=d[i+2]
+        }
+        R=Math.round(R/n);
+        G=Math.round(G/n);
+        B=Math.round(B/n);
+        const m=$('mark'),
+              sr=stage.getBoundingClientRect();
+        m.style.left=(ox-sr.left+px*scale)+'px';
+        m.style.top=(oy-sr.top+py*scale)+'px';
+        stage.classList.add('picked');
+        show(R,G,B);
     }
 
     function show(r,g,b){
         $('chip').hidden = false;
         const hex='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
-        const[h,s,l]=toHsl(r,g,b),nm=nameOf(r,g,b);
+        const[h,s,l]=toHsl(r,g,b), name=getColorName(r,g,b);
         current={
             hex,
             rgb:`rgb(${r}, ${g}, ${b})`,
             hsl:`hsl(${h}, ${s}%, ${l}%)`
         };
         $('sw').style.background=hex;
-        $('name').textContent=nm.best;
-        $('near').textContent=nm.exact?'Very close match':'Closest named color'+(nm.second?'. Also near '+nm.second+'.':'.');
+        $('name').textContent = `${name.best} (${name.category})`;
+        $('near').textContent=name.exact?'Very close match':'Closest named color'+(name.second?'. Also near '+name.second+'.':'.');
         $('hex').textContent=hex;
         $('rgb').textContent=`${r}, ${g}, ${b}`;
         $('hsl').textContent=`${h}°, ${s}%, ${l}%`;
     }
 
-    canvas.addEventListener('pointerdown',e=>{picking=true;canvas.setPointerCapture(e.pointerId);pick(e)});
-    canvas.addEventListener('pointermove',e=>{if(picking)pick(e)});
+    canvas.addEventListener('pointerdown',e=>{
+        picking=true;
+        canvas.setPointerCapture(e.pointerId);
+        pick(e);
+    });
+    canvas.addEventListener('pointermove',e=>{
+        if(picking) pick(e);
+    });
     canvas.addEventListener('pointerup',()=>picking=false);
     canvas.addEventListener('pointercancel',()=>picking=false);
 
