@@ -205,15 +205,15 @@
             });
 
     function lab(r,g,b){
-        const f=v=> { v/=255; return v > .04045 ? Math.pow((v+.055)/1.055,2.4) : v/12.92 };
-        const R=f(r), G=f(g), B=f(b);
+        const f = v => { v/=255; return v > .04045 ? Math.pow((v+.055)/1.055,2.4) : v/12.92 };
+        const R = f(r), G=f(g), B=f(b);
         let x = (R*.4124+G*.3576+B*.1805)/.95047, 
             y = R*.2126+G*.7152+B*.0722, 
             z = (R*.0193+G*.1192+B*.9505)/1.08883;
-        const t=v=> v > .008856 ? Math.cbrt(v) : 7.787*v+16/116;
-        x=t(x);
-        y=t(y);
-        z=t(z);
+        const t = v => v > .008856 ? Math.cbrt(v) : 7.787*v+16/116;
+        x = t(x);
+        y = t(y);
+        z = t(z);
         return[
             116 * y - 16, 
             500 * (x - y), 
