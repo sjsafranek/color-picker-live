@@ -24,3 +24,8 @@ RGB
 HSL
 
 –
+
+```bash
+$ py -3.15 -m uvicorn swatch:app --host 127.0.0.1 --port 5003 --workers 1
+
+```
