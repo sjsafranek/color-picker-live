@@ -429,7 +429,8 @@
             second_distance = 1e9;
 
         for (const color of colors) {
-            const distance = ciede2000(color.lab, lab);
+            // const distance = ciede2000(color.lab, lab);
+            const distance = deltaE76(color.lab, lab);
             if (distance < best_distance) {
                 second = best;
                 second_distance = best_distance;
