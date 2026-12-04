@@ -182,54 +182,54 @@
     let stream=null;
     let picking=false;
 
-    /**
-     * Converts RGB values (0-255) to HSL (h: 0-360, s: 0-100, l: 0-100).
-     * @param {number} r - Red (0-255)
-     * @param {number} g - Green (0-255)
-     * @param {number} b - Blue (0-255)
-     * @returns { h: number, s: number, l: number }
-     */
-    function rgb2hsl(rgb) {
-        let r = rgb.r,
-            g = rgb.g,
-            b = rgb.b;
-        r /= 255;
-        g /= 255;
-        b /= 255;
+    // /**
+    //  * Converts RGB values (0-255) to HSL (h: 0-360, s: 0-100, l: 0-100).
+    //  * @param {number} r - Red (0-255)
+    //  * @param {number} g - Green (0-255)
+    //  * @param {number} b - Blue (0-255)
+    //  * @returns { h: number, s: number, l: number }
+    //  */
+    // function rgb2hsl(rgb) {
+    //     let r = rgb.r,
+    //         g = rgb.g,
+    //         b = rgb.b;
+    //     r /= 255;
+    //     g /= 255;
+    //     b /= 255;
 
-        const max = Math.max(r, g, b);
-        const min = Math.min(r, g, b);
-        const delta = max - min;
+    //     const max = Math.max(r, g, b);
+    //     const min = Math.min(r, g, b);
+    //     const delta = max - min;
 
-        let h = 0;
-        let s = 0;
-        const l = (max + min) / 2;
+    //     let h = 0;
+    //     let s = 0;
+    //     const l = (max + min) / 2;
 
-        if (delta !== 0) {
-            s = delta / (1 - Math.abs(2 * l - 1));
+    //     if (delta !== 0) {
+    //         s = delta / (1 - Math.abs(2 * l - 1));
 
-            switch (max) {
-                case r:
-                    h = ((g - b) / delta) % 6;
-                    break;
-                case g:
-                    h = (b - r) / delta + 2;
-                    break;
-                case b:
-                    h = (r - g) / delta + 4;
-                    break;
-            }
+    //         switch (max) {
+    //             case r:
+    //                 h = ((g - b) / delta) % 6;
+    //                 break;
+    //             case g:
+    //                 h = (b - r) / delta + 2;
+    //                 break;
+    //             case b:
+    //                 h = (r - g) / delta + 4;
+    //                 break;
+    //         }
 
-            h = Math.round(h * 60);
-            if (h < 0) h += 360;
-        }
+    //         h = Math.round(h * 60);
+    //         if (h < 0) h += 360;
+    //     }
 
-        return {
-            h,
-            s: Math.round(s * 100),
-            l: Math.round(l * 100),
-        };
-    }
+    //     return {
+    //         h,
+    //         s: Math.round(s * 100),
+    //         l: Math.round(l * 100),
+    //     };
+    // }
 
     /**
      * Converts RGB values (0-255) to HEX
@@ -242,147 +242,147 @@
         return '#'+[rgb.r, rgb.g, rgb.b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
     }
 
-    /**
-     * Converts RGB values (0-255) to LAB
-     * @param {number} r - Red (0-255)
-     * @param {number} g - Green (0-255)
-     * @param {number} b - Blue (0-255)
-     * @returns { l: number, a: number, b: number }
-     */
-    function rgb2lab(rgb) {
-        // 1. Normalize RGB (0-255) to [0, 1] and apply gamma correction (sRGB -> Linear RGB)
-        let [lr, lg, lb] = [rgb.r, rgb.g, rgb.b].map((channel) => {
-            const c = channel / 255;
-            return c > 0.04045 ? Math.pow((c + 0.055) / 1.055, 2.4) : c / 12.92;
-        });
+    // /**
+    //  * Converts RGB values (0-255) to LAB
+    //  * @param {number} r - Red (0-255)
+    //  * @param {number} g - Green (0-255)
+    //  * @param {number} b - Blue (0-255)
+    //  * @returns { l: number, a: number, b: number }
+    //  */
+    // function rgb2lab(rgb) {
+    //     // 1. Normalize RGB (0-255) to [0, 1] and apply gamma correction (sRGB -> Linear RGB)
+    //     let [lr, lg, lb] = [rgb.r, rgb.g, rgb.b].map((channel) => {
+    //         const c = channel / 255;
+    //         return c > 0.04045 ? Math.pow((c + 0.055) / 1.055, 2.4) : c / 12.92;
+    //     });
 
-        // 2. Linear RGB to XYZ (Observer = 2°, Illuminant = D65)
-        let x = (lr * 0.4124564 + lg * 0.3575761 + lb * 0.1804375) * 100;
-        let y = (lr * 0.2126729 + lg * 0.7151522 + lb * 0.0721750) * 100;
-        let z = (lr * 0.0193339 + lg * 0.1191920 + lb * 0.9503041) * 100;
+    //     // 2. Linear RGB to XYZ (Observer = 2°, Illuminant = D65)
+    //     let x = (lr * 0.4124564 + lg * 0.3575761 + lb * 0.1804375) * 100;
+    //     let y = (lr * 0.2126729 + lg * 0.7151522 + lb * 0.0721750) * 100;
+    //     let z = (lr * 0.0193339 + lg * 0.1191920 + lb * 0.9503041) * 100;
 
-        // 3. Normalize XYZ by D65 reference white and convert to Lab
-        const refX = 95.047;
-        const refY = 100.000;
-        const refZ = 108.883;
+    //     // 3. Normalize XYZ by D65 reference white and convert to Lab
+    //     const refX = 95.047;
+    //     const refY = 100.000;
+    //     const refZ = 108.883;
 
-        const [fx, fy, fz] = [x / refX, y / refY, z / refZ].map((v) =>
-            v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116
-        );
+    //     const [fx, fy, fz] = [x / refX, y / refY, z / refZ].map((v) =>
+    //         v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116
+    //     );
 
-        const l = 116 * fy - 16;
-        const a = 500 * (fx - fy);
-        const bVal = 200 * (fy - fz);
+    //     const l = 116 * fy - 16;
+    //     const a = 500 * (fx - fy);
+    //     const bVal = 200 * (fy - fz);
 
-        return { L: l, a: a, b: bVal };
-    }
+    //     return { L: l, a: a, b: bVal };
+    // }
 
-    /**
-     * Calculate Euclidean Distance in Lab (Delta E 1976)
-     * @param {L: number, a: number, b: number} lab1
-     * @param {L: number, a: number, b: number} lab2
-     * @returns number
-     */
-    function deltaE76(lab1, lab2) {
-        const dL = lab1.L - lab2.L;
-        const da = lab1.a - lab2.a;
-        const db = lab1.b - lab2.b;
-        return Math.sqrt(dL * dL + da * da + db * db);
-    }
+    // /**
+    //  * Calculate Euclidean Distance in Lab (Delta E 1976)
+    //  * @param {L: number, a: number, b: number} lab1
+    //  * @param {L: number, a: number, b: number} lab2
+    //  * @returns number
+    //  */
+    // function deltaE76(lab1, lab2) {
+    //     const dL = lab1.L - lab2.L;
+    //     const da = lab1.a - lab2.a;
+    //     const db = lab1.b - lab2.b;
+    //     return Math.sqrt(dL * dL + da * da + db * db);
+    // }
 
-    /**
-     * Calculates the CIEDE2000 color difference between two CIELAB colors.
-     * @param {L: number, a: number, b: number} lab1
-     * @param {L: number, a: number, b: number} lab2
-     * @returns {number} The Delta E 2000 perceptual difference
-     */
-    function ciede2000(lab1, lab2) {
-        const { L: L1, a: a1, b: b1 } = lab1;
-        const { L: L2, a: a2, b: b2 } = lab2;
+    // /**
+    //  * Calculates the CIEDE2000 color difference between two CIELAB colors.
+    //  * @param {L: number, a: number, b: number} lab1
+    //  * @param {L: number, a: number, b: number} lab2
+    //  * @returns {number} The Delta E 2000 perceptual difference
+    //  */
+    // function ciede2000(lab1, lab2) {
+    //     const { L: L1, a: a1, b: b1 } = lab1;
+    //     const { L: L2, a: a2, b: b2 } = lab2;
 
-        const deg2rad = (deg) => (deg * Math.PI) / 180;
-        const rad2deg = (rad) => (rad * 180) / Math.PI;
+    //     const deg2rad = (deg) => (deg * Math.PI) / 180;
+    //     const rad2deg = (rad) => (rad * 180) / Math.PI;
 
-        // Weighting factors (standard CIE conditions)
-        const kL = 1, kC = 1, kH = 1;
+    //     // Weighting factors (standard CIE conditions)
+    //     const kL = 1, kC = 1, kH = 1;
 
-        const C1 = Math.hypot(a1, b1);
-        const C2 = Math.hypot(a2, b2);
-        const Cbar = (C1 + C2) / 2;
+    //     const C1 = Math.hypot(a1, b1);
+    //     const C2 = Math.hypot(a2, b2);
+    //     const Cbar = (C1 + C2) / 2;
 
-        const Cbar7 = Math.pow(Cbar, 7);
-        const G = 0.5 * (1 - Math.sqrt(Cbar7 / (Cbar7 + Math.pow(25, 7))));
+    //     const Cbar7 = Math.pow(Cbar, 7);
+    //     const G = 0.5 * (1 - Math.sqrt(Cbar7 / (Cbar7 + Math.pow(25, 7))));
 
-        const a1Prime = (1 + G) * a1;
-        const a2Prime = (1 + G) * a2;
+    //     const a1Prime = (1 + G) * a1;
+    //     const a2Prime = (1 + G) * a2;
 
-        const C1Prime = Math.hypot(a1Prime, b1);
-        const C2Prime = Math.hypot(a2Prime, b2);
+    //     const C1Prime = Math.hypot(a1Prime, b1);
+    //     const C2Prime = Math.hypot(a2Prime, b2);
 
-        const calcHue = (aPrime, b) => {
-            if (aPrime === 0 && b === 0) return 0;
-            const angle = rad2deg(Math.atan2(b, aPrime));
-            return angle >= 0 ? angle : angle + 360;
-        };
+    //     const calcHue = (aPrime, b) => {
+    //         if (aPrime === 0 && b === 0) return 0;
+    //         const angle = rad2deg(Math.atan2(b, aPrime));
+    //         return angle >= 0 ? angle : angle + 360;
+    //     };
 
-        const h1Prime = calcHue(a1Prime, b1);
-        const h2Prime = calcHue(a2Prime, b2);
+    //     const h1Prime = calcHue(a1Prime, b1);
+    //     const h2Prime = calcHue(a2Prime, b2);
 
-        const deltaLPrime = L2 - L1;
-        const deltaCPrime = C2Prime - C1Prime;
+    //     const deltaLPrime = L2 - L1;
+    //     const deltaCPrime = C2Prime - C1Prime;
 
-        let deltahPrime = 0;
-        if (C1Prime * C2Prime !== 0) {
-            const diff = h2Prime - h1Prime;
-            if (Math.abs(diff) <= 180) {
-                deltahPrime = diff;
-            } else if (diff > 180) {
-                deltahPrime = diff - 360;
-            } else {
-                deltahPrime = diff + 360;
-            }
-        }
+    //     let deltahPrime = 0;
+    //     if (C1Prime * C2Prime !== 0) {
+    //         const diff = h2Prime - h1Prime;
+    //         if (Math.abs(diff) <= 180) {
+    //             deltahPrime = diff;
+    //         } else if (diff > 180) {
+    //             deltahPrime = diff - 360;
+    //         } else {
+    //             deltahPrime = diff + 360;
+    //         }
+    //     }
 
-        const deltaHPrime = 2 * Math.sqrt(C1Prime * C2Prime) * Math.sin(deg2rad(deltahPrime / 2));
+    //     const deltaHPrime = 2 * Math.sqrt(C1Prime * C2Prime) * Math.sin(deg2rad(deltahPrime / 2));
 
-        const LbarPrime = (L1 + L2) / 2;
-        const CbarPrime = (C1Prime + C2Prime) / 2;
+    //     const LbarPrime = (L1 + L2) / 2;
+    //     const CbarPrime = (C1Prime + C2Prime) / 2;
 
-        let hbarPrime = h1Prime + h2Prime;
-        if (C1Prime * C2Prime !== 0) {
-            if (Math.abs(h1Prime - h2Prime) <= 180) {
-                hbarPrime = (h1Prime + h2Prime) / 2;
-            } else if (h1Prime + h2Prime < 360) {
-                hbarPrime = (h1Prime + h2Prime + 360) / 2;
-            } else {
-                hbarPrime = (h1Prime + h2Prime - 360) / 2;
-            }
-        }
+    //     let hbarPrime = h1Prime + h2Prime;
+    //     if (C1Prime * C2Prime !== 0) {
+    //         if (Math.abs(h1Prime - h2Prime) <= 180) {
+    //             hbarPrime = (h1Prime + h2Prime) / 2;
+    //         } else if (h1Prime + h2Prime < 360) {
+    //             hbarPrime = (h1Prime + h2Prime + 360) / 2;
+    //         } else {
+    //             hbarPrime = (h1Prime + h2Prime - 360) / 2;
+    //         }
+    //     }
 
-        const T =
-            1 -
-            0.17 * Math.cos(deg2rad(hbarPrime - 30)) +
-            0.24 * Math.cos(deg2rad(2 * hbarPrime)) +
-            0.32 * Math.cos(deg2rad(3 * hbarPrime + 6)) -
-            0.20 * Math.cos(deg2rad(4 * hbarPrime - 63));
+    //     const T =
+    //         1 -
+    //         0.17 * Math.cos(deg2rad(hbarPrime - 30)) +
+    //         0.24 * Math.cos(deg2rad(2 * hbarPrime)) +
+    //         0.32 * Math.cos(deg2rad(3 * hbarPrime + 6)) -
+    //         0.20 * Math.cos(deg2rad(4 * hbarPrime - 63));
 
-        const deltaTheta = 30 * Math.exp(-Math.pow((hbarPrime - 275) / 25, 2));
-        const CbarPrime7 = Math.pow(CbarPrime, 7);
-        const RC = 2 * Math.sqrt(CbarPrime7 / (CbarPrime7 + Math.pow(25, 7)));
+    //     const deltaTheta = 30 * Math.exp(-Math.pow((hbarPrime - 275) / 25, 2));
+    //     const CbarPrime7 = Math.pow(CbarPrime, 7);
+    //     const RC = 2 * Math.sqrt(CbarPrime7 / (CbarPrime7 + Math.pow(25, 7)));
 
-        const LbarPrimeMinus50Sq = Math.pow(LbarPrime - 50, 2);
-        const SL = 1 + (0.015 * LbarPrimeMinus50Sq) / Math.sqrt(20 + LbarPrimeMinus50Sq);
-        const SC = 1 + 0.045 * CbarPrime;
-        const SH = 1 + 0.015 * CbarPrime * T;
-        const RT = -Math.sin(deg2rad(2 * deltaTheta)) * RC;
+    //     const LbarPrimeMinus50Sq = Math.pow(LbarPrime - 50, 2);
+    //     const SL = 1 + (0.015 * LbarPrimeMinus50Sq) / Math.sqrt(20 + LbarPrimeMinus50Sq);
+    //     const SC = 1 + 0.045 * CbarPrime;
+    //     const SH = 1 + 0.015 * CbarPrime * T;
+    //     const RT = -Math.sin(deg2rad(2 * deltaTheta)) * RC;
 
-        return Math.sqrt(
-            Math.pow(deltaLPrime / (kL * SL), 2) +
-            Math.pow(deltaCPrime / (kC * SC), 2) +
-            Math.pow(deltaHPrime / (kH * SH), 2) +
-            RT * (deltaCPrime / (kC * SC)) * (deltaHPrime / (kH * SH))
-        );
-    }
+    //     return Math.sqrt(
+    //         Math.pow(deltaLPrime / (kL * SL), 2) +
+    //         Math.pow(deltaCPrime / (kC * SC), 2) +
+    //         Math.pow(deltaHPrime / (kH * SH), 2) +
+    //         RT * (deltaCPrime / (kC * SC)) * (deltaHPrime / (kH * SH))
+    //     );
+    // }
 
 
     const NAMES = COLOR_NAMES
@@ -393,7 +393,6 @@
                 const b = parseInt(color_hex.slice(4,6),16);
                 return {
                     name: name,
-                    // lab: rgb2lab({r: r, g: b, b: b}),
                     color: new Color(`#${color_hex}`)
                 };
             });
@@ -406,7 +405,6 @@
                 const b = parseInt(color_hex.slice(4,6),16);
                 return {
                     name: name,
-                    // lab: rgb2lab({r: r, g: b, b: b}),
                     color: new Color(`#${color_hex}`)
                 };
             });
@@ -424,16 +422,12 @@
     }
 
     function _getColorName(target, colors){
-        // const lab = rgb2lab(rgb);
         let best = null, 
             best_distance = 1e9,
             second = null,
             second_distance = 1e9;
 
         for (const color of colors) {
-            // const distance = ciede2000(color.lab, lab);
-            // const distance = deltaE76(color.lab, lab);
-            
             // Simple Euclidean distance in Lab space
             // const distance = target.distance(color.color, "lab");
             // Industry-standard perceptual difference (CIEDE2000)
@@ -448,12 +442,6 @@
                 second = color;
                 second_distance = distance
             }
-            // const c1 = new Color(`lab(${color.lab.L}% ${color.lab.a} ${color.lab.b})`);
-            // const c2 = new Color(`lab(${lab.L}% ${lab.a} ${lab.b})`);
-            // // Simple Euclidean distance in Lab space
-            // console.log('Euclidean', c1.distance(c2, "lab"));
-            // // Industry-standard perceptual difference (CIEDE2000)
-            // console.log('perceptual', c1.deltaE(c2, "2000"));
         }
         return {
             best: best.name,
@@ -561,13 +549,13 @@
     function show(rgb) {
         $('chip').hidden = false;
         const hex = rgb2hex(rgb);
-        const hsl = rgb2hsl(rgb);
         const color = new Color(hex);
+        const hsl = color.toString({format: 'hsl'});
         const name = getColorName(color);
         current = {
             hex,
-            rgb: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`,
-            hsl: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`
+            rgb: color.toString({format: 'rgb'}),
+            hsl: color.toString({format: 'hsl'})
         };
         $('sw').style.background = hex;
         $('name').textContent = name.best;
@@ -576,8 +564,8 @@
             'Very close match' : 
             'Closest named color' + ( name.second ? `. Also near ${name.second}.` : '.');
         $('hex').textContent = hex;
-        $('rgb').textContent = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
-        $('hsl').textContent = `${hsl.h}°, ${hsl.s}%, ${hsl.l}%`;
+        $('rgb').textContent = color.toString({format: 'rgb'});
+        $('hsl').textContent = color.toString({format: 'hsl'});
     }
 
     // Attach canvas event listeners
