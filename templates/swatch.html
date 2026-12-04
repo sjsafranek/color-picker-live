@@ -69,9 +69,9 @@
             display:block
         }
 
-        .chip {
+      /*  .chip {
             margin-top: 16px;
-        }
+        }*/
         .chip .sw {
             height:110px;
             background:#888;
@@ -121,57 +121,61 @@
 
     <div class="slop-content-layer">
         <!-- <div class="slop-section slop-center"> -->
-        <div class="slop-mt-3 slop-center">
+        <div class="slop-mt-3 slop-mb-4 slop-center">
             <div class="slop-container">
 
                 <div>
                     <h1 class="slop-h1 slop-text-gradient-animated">Swatch</h1>
                 </div>
 
-                <div class="stage" id="stage">
-                    <!-- <div class="empty" id="empty">Start the camera, or choose a photo.</div> -->
-                    <!-- <video id="video" playsinline muted></video> -->
-                    <div class="empty" id="empty">
-                        <p class="slop-muted">🌈 Point your camera, take a photo, tap any spot to name its color.</p>
+                <div class="slop-bento">
+
+                    <div class="slop-bento-8" id="photo-container">
+                        <div class="slop-card stage" id="stage">
+                            <!-- <div class="empty" id="empty">Start the camera, or choose a photo.</div> -->
+                            <!-- <video id="video" playsinline muted></video> -->
+                            <div class="empty" id="empty">
+                                <p class="slop-muted">🌈 Point your camera, take a photo, tap any spot to name its color.</p>
+                            </div>
+                            <canvas id="canvas"></canvas>
+                            <div id="mark"></div>
+                        </div>
+
+                        <div class="slop-row-center slop-mt-3">
+                <!--             <button id="start" hidden>Start camera</button>
+                            <button id="snap" hidden>Take photo</button>
+                            <button id="again" class="alt" hidden>Retake</button>
+                 -->            <label class="slop-btn slop-btn-lg slop-btn-primary" tabindex="0" id="fileBtn">
+                                Choose photo<input type="file" id="file" accept="image/*" capture="environment">
+                            </label>
+                        </div>
+                        <!-- <p class="slop-muted" id="msg" hidden></p> -->
                     </div>
-                    <canvas id="canvas"></canvas>
-                    <div id="mark"></div>
-                </div>
 
-                <div class="slop-row-center slop-mt-3">
-        <!--             <button id="start" hidden>Start camera</button>
-                    <button id="snap" hidden>Take photo</button>
-                    <button id="again" class="alt" hidden>Retake</button>
-         -->            <label class="slop-btn slop-btn-lg slop-btn-primary" tabindex="0" id="fileBtn">
-                        Choose photo<input type="file" id="file" accept="image/*" capture="environment">
-                    </label>
-                </div>
-
-                <p class="slop-muted" id="msg" hidden></p>
-
-                <div class="slop-row slop-mt-1 slop-mb-3">
-                    <div class="slop-card slop-card-beam chip" id="chip" hidden>
-                        <div class="sw" id="sw"></div>
-                        <div class="info">
-                            <h2 class="slop-h2" id="name">No color yet</h2>
-                            <h3 class="slop-h3 slop-muted" id="category"></h3>
-                            <!-- <p class="slop-muted" id="near">Tap or drag on your photo to pick a pixel.</p> -->
-                            <dl>
-                                <dt>Hex</dt>
-                                <dd id="hex">–</dd>
-                                <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hex">Copy</button>
-                                
-                                <dt>RGB</dt>
-                                <dd id="rgb">–</dd>
-                                <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="rgb">Copy</button>
-                                
-                                <dt>HSL</dt>
-                                <dd id="hsl">–</dd>
-                                <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hsl">Copy</button>
-                            </dl>
+                    <div class="slop-bento-4" id="chip">
+                        <div class="slop-card slop-card-beam chip">
+                            <div class="sw" id="sw"></div>
+                            <div class="info">
+                                <h2 class="slop-h2" id="name">No color yet</h2>
+                                <h3 class="slop-h3 slop-muted" id="category"></h3>
+                                <!-- <p class="slop-muted" id="near">Tap or drag on your photo to pick a pixel.</p> -->
+                                <dl>
+                                    <dt>Hex</dt>
+                                    <dd id="hex">–</dd>
+                                    <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hex">Copy</button>
+                                    <dt>RGB</dt>
+                                    <dd id="rgb">–</dd>
+                                    <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="rgb">Copy</button>
+                                    <dt>HSL</dt>
+                                    <dd id="hsl">–</dd>
+                                    <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hsl">Copy</button>
+                                </dl>
+                            </div>
                         </div>
                     </div>
+
                 </div>
+
             </div>
         </div>
     </div>
