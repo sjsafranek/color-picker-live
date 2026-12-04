@@ -17,21 +17,9 @@
 
     <style>
 
-/*        @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181b;--card:#222428;--ink:#f1efea;--mute:#9a9ea8;--line:#34363c;--btn:#f1efea;--btnink:#17181b;color-scheme:dark}}
-        :root[data-theme="dark"]{--bg:#17181b;--card:#222428;--ink:#f1efea;--mute:#9a9ea8;--line:#34363c;--btn:#f1efea;--btnink:#17181b;color-scheme:dark}*/
-
         html {
             scroll-padding-top:env(safe-area-inset-top,0px);
         }
-
-/*        main {
-            max-width:520px; 
-            margin:0 auto;
-            padding:16px;
-            display:flex;
-            flex-direction:column;
-            gap:14px;
-        }*/
 
         .stage {
             position:relative;
@@ -84,12 +72,12 @@
         .chip {
             margin-top: 16px;
         }
-        .chip .sw{
+        .chip .sw {
             height:110px;
             background:#888;
             transition:background .15s;
         }
-        .chip .info{
+        .chip .info {
             padding: 14px 16px 16px;
         }
 
@@ -110,10 +98,6 @@
         dd {
             margin:0;
             font-weight:600;
-        }
-
-        .center-text {
-            text-align: center;
         }
 
         input[type=file] {
@@ -141,7 +125,7 @@
             <div class="slop-container">
 
                 <div>
-                    <h1 class="slop-h1 slop-text-gradient-animated center-text">Swatch</h1>
+                    <h1 class="slop-h1 slop-text-gradient-animated">Swatch</h1>
                 </div>
 
                 <div class="stage" id="stage">
@@ -165,25 +149,27 @@
 
                 <p class="slop-muted" id="msg" hidden></p>
 
-                <div class="slop-card slop-card-beam chip" id="chip" hidden>
-                    <div class="sw" id="sw"></div>
-                    <div class="info">
-                        <h2 class="slop-h2" id="name">No color yet</h2>
-                        <h3 class="slop-h3" id="category"></h3>
-                        <p class="slop-muted" id="near">Tap or drag on your photo to pick a pixel.</p>
-                        <dl>
-                            <dt>Hex</dt>
-                            <dd id="hex">–</dd>
-                            <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hex">Copy</button>
-                            
-                            <dt>RGB</dt>
-                            <dd id="rgb">–</dd>
-                            <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="rgb">Copy</button>
-                            
-                            <dt>HSL</dt>
-                            <dd id="hsl">–</dd>
-                            <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hsl">Copy</button>
-                        </dl>
+                <div class="slop-row slop-mt-1 slop-mb-3">
+                    <div class="slop-card slop-card-beam chip" id="chip" hidden>
+                        <div class="sw" id="sw"></div>
+                        <div class="info">
+                            <h2 class="slop-h2" id="name">No color yet</h2>
+                            <h3 class="slop-h3 slop-muted" id="category"></h3>
+                            <!-- <p class="slop-muted" id="near">Tap or drag on your photo to pick a pixel.</p> -->
+                            <dl>
+                                <dt>Hex</dt>
+                                <dd id="hex">–</dd>
+                                <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hex">Copy</button>
+                                
+                                <dt>RGB</dt>
+                                <dd id="rgb">–</dd>
+                                <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="rgb">Copy</button>
+                                
+                                <dt>HSL</dt>
+                                <dd id="hsl">–</dd>
+                                <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hsl">Copy</button>
+                            </dl>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -388,9 +374,9 @@
             $('sw').style.background = hex;
             $('name').textContent = name.best;
             $('category').textContent = name.category;
-            $('near').textContent = name.exact ? 
-                'Very close match' : 
-                'Closest named color' + ( name.second ? `. Also near ${name.second}.` : '.');
+            // $('near').textContent = name.exact ? 
+            //     'Very close match' : 
+            //     'Closest named color' + ( name.second ? `. Also near ${name.second}.` : '.');
             $('hex').textContent = hex;
             $('rgb').textContent = color.toString({format: 'rgb'});
             $('hsl').textContent = color.toString({format: 'hsl'});
