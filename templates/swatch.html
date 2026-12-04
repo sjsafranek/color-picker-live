@@ -24,14 +24,14 @@
             scroll-padding-top:env(safe-area-inset-top,0px);
         }
 
-        main {
+/*        main {
             max-width:520px; 
             margin:0 auto;
             padding:16px;
             display:flex;
             flex-direction:column;
             gap:14px;
-        }
+        }*/
 
         .stage {
             position:relative;
@@ -112,17 +112,6 @@
             font-weight:600;
         }
 
-        .row {
-            display:flex;
-            gap:10px;
-        }
-        
-        .center {
-            display: flex;
-            justify-content: center; /* Centers horizontally */
-            align-items: center;     /* Centers vertically */
-        }
-
         .center-text {
             text-align: center;
         }
@@ -146,293 +135,299 @@
         <div class="slop-orb slop-orb-emerald"></div>
     </div>
 
-    <main class="slop-content-layer">
-        <div>
-            <h1 class="slop-h1 slop-text-gradient-animated center-text">Swatch</h1>
-        </div>
+    <div class="slop-content-layer">
+        <!-- <div class="slop-section slop-center"> -->
+        <div class="slop-mt-3 slop-center">
+            <div class="slop-container">
 
-        <div class="stage" id="stage">
-            <!-- <div class="empty" id="empty">Start the camera, or choose a photo.</div> -->
-            <!-- <video id="video" playsinline muted></video> -->
-            <div class="empty" id="empty">
-                <p class="slop-muted">🌈 Point your camera, take a photo, tap any spot to name its color.</p>
+                <div>
+                    <h1 class="slop-h1 slop-text-gradient-animated center-text">Swatch</h1>
+                </div>
+
+                <div class="stage" id="stage">
+                    <!-- <div class="empty" id="empty">Start the camera, or choose a photo.</div> -->
+                    <!-- <video id="video" playsinline muted></video> -->
+                    <div class="empty" id="empty">
+                        <p class="slop-muted">🌈 Point your camera, take a photo, tap any spot to name its color.</p>
+                    </div>
+                    <canvas id="canvas"></canvas>
+                    <div id="mark"></div>
+                </div>
+
+                <div class="slop-row-center slop-mt-3">
+        <!--             <button id="start" hidden>Start camera</button>
+                    <button id="snap" hidden>Take photo</button>
+                    <button id="again" class="alt" hidden>Retake</button>
+         -->            <label class="slop-btn slop-btn-lg slop-btn-primary" tabindex="0" id="fileBtn">
+                        Choose photo<input type="file" id="file" accept="image/*" capture="environment">
+                    </label>
+                </div>
+
+                <p class="slop-muted" id="msg" hidden></p>
+
+                <div class="slop-card slop-card-beam chip" id="chip" hidden>
+                    <div class="sw" id="sw"></div>
+                    <div class="info">
+                        <h2 class="slop-h2" id="name">No color yet</h2>
+                        <h3 class="slop-h3" id="category"></h3>
+                        <p class="slop-muted" id="near">Tap or drag on your photo to pick a pixel.</p>
+                        <dl>
+                            <dt>Hex</dt>
+                            <dd id="hex">–</dd>
+                            <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hex">Copy</button>
+                            
+                            <dt>RGB</dt>
+                            <dd id="rgb">–</dd>
+                            <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="rgb">Copy</button>
+                            
+                            <dt>HSL</dt>
+                            <dd id="hsl">–</dd>
+                            <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hsl">Copy</button>
+                        </dl>
+                    </div>
+                </div>
             </div>
-            <canvas id="canvas"></canvas>
-            <div id="mark"></div>
         </div>
+    </div>
 
-        <div class="row center">
-<!--             <button id="start" hidden>Start camera</button>
-            <button id="snap" hidden>Take photo</button>
-            <button id="again" class="alt" hidden>Retake</button>
- -->            <label class="slop-btn slop-btn-lg slop-btn-primary" tabindex="0" id="fileBtn">
-                Choose photo<input type="file" id="file" accept="image/*" capture="environment">
-            </label>
-        </div>
+        <script>
 
-        <p class="slop-muted" id="msg" hidden></p>
-
-        <div class="slop-card slop-card-beam chip" id="chip" hidden>
-            <div class="sw" id="sw"></div>
-            <div class="info">
-                <h2 class="slop-h2" id="name">No color yet</h2>
-                <h3 class="slop-h3" id="category"></h3>
-                <p class="slop-muted" id="near">Tap or drag on your photo to pick a pixel.</p>
-                <dl>
-                    <dt>Hex</dt>
-                    <dd id="hex">–</dd>
-                    <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hex">Copy</button>
-                    
-                    <dt>RGB</dt>
-                    <dd id="rgb">–</dd>
-                    <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="rgb">Copy</button>
-                    
-                    <dt>HSL</dt>
-                    <dd id="hsl">–</dd>
-                    <button class="cp slop-btn slop-btn-sm slop-btn-rainbow" data-c="hsl">Copy</button>
-                </dl>
-            </div>
-        </div>
-    </main>
-
-    <script>
-
-    const $ = id => document.getElementById(id);
-    const stage=$('stage');
-    const video=$('video');
-    const canvas=$('canvas');
-    const ctx=canvas.getContext('2d',{willReadFrequently:true});
-    let stream=null;
-    let picking=false;
+        const $ = id => document.getElementById(id);
+        const stage=$('stage');
+        const video=$('video');
+        const canvas=$('canvas');
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        let stream=null;
+        let picking=false;
 
 
-    /**
-     * Converts RGB values (0-255) to HEX
-     * @param {number} r - Red (0-255)
-     * @param {number} g - Green (0-255)
-     * @param {number} b - Blue (0-255)
-     * @returns #000000
-     */
-    function rgb2hex(rgb) {
-        return '#'+[rgb.r, rgb.g, rgb.b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
-    }
-
-
-    const NAMES = COLOR_NAMES
-            .map(item => {
-                const[color_hex, name] = item;
-                const r = parseInt(color_hex.slice(0,2),16);
-                const g = parseInt(color_hex.slice(2,4),16);
-                const b = parseInt(color_hex.slice(4,6),16);
-                return {
-                    name: name,
-                    color: new Color(`#${color_hex}`)
-                };
-            });
-
-    const CSS_NAMES = CSS_COLOR_NAMES
-            .map(item => {
-                const[color_hex, name] = item;
-                const r = parseInt(color_hex.slice(0,2),16);
-                const g = parseInt(color_hex.slice(2,4),16);
-                const b = parseInt(color_hex.slice(4,6),16);
-                return {
-                    name: name,
-                    color: new Color(`#${color_hex}`)
-                };
-            });
-
-
-    function getColorName(color){
-        let closest = _getColorName(color, NAMES);
-        let category = _getColorName(color, CSS_NAMES);
-        return {
-            best: closest.best,
-            second: closest.second,
-            exact: closest.exact,
-            category: `${category.best} - ${category.second}`
-        };
-    }
-
-    function _getColorName(target, colors){
-        let best = null, 
-            best_distance = 1e9,
-            second = null,
-            second_distance = 1e9;
-
-        for (const color of colors) {
-            // Simple Euclidean distance in Lab space
-            // const distance = target.distance(color.color, "lab");
-            // Industry-standard perceptual difference (CIEDE2000)
-            const distance = target.deltaE(color.color, "2000")
-            if (distance < best_distance) {
-                second = best;
-                second_distance = best_distance;
-                best = color;
-                best_distance = distance;
-            }
-            else if (distance < second_distance) {
-                second = color;
-                second_distance = distance
-            }
+        /**
+         * Converts RGB values (0-255) to HEX
+         * @param {number} r - Red (0-255)
+         * @param {number} g - Green (0-255)
+         * @param {number} b - Blue (0-255)
+         * @returns #000000
+         */
+        function rgb2hex(rgb) {
+            return '#'+[rgb.r, rgb.g, rgb.b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
         }
-        return {
-            best: best.name,
-            second: second && second.name,
-            exact: best_distance < 4
-        };
-    }
 
 
-    /* ---------- Camera ---------- */
-    function displayMessage(message){
-        $('msg').textContent = message || '';
-        if (!$('msg').textContent) $('msg').hidden = true;
-    }
+        const NAMES = COLOR_NAMES
+                .map(item => {
+                    const[color_hex, name] = item;
+                    const r = parseInt(color_hex.slice(0,2),16);
+                    const g = parseInt(color_hex.slice(2,4),16);
+                    const b = parseInt(color_hex.slice(4,6),16);
+                    return {
+                        name: name,
+                        color: new Color(`#${color_hex}`)
+                    };
+                });
 
-    // async function startCam(){
-    //     msg('');
-    //     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Camera isn’t available here. Use “Choose photo” to take or pick one.');return}
-    //     try{
-    //         stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
-    //         video.srcObject=stream;await video.play();
-    //         stage.className='stage live';
-    //         // $('start').hidden=true;$('snap').hidden=false;$('again').hidden=true;
-    //     }catch(e){msg('Camera access was blocked. Allow it in your browser settings, or use “Choose photo”.')}
-    // }
+        const CSS_NAMES = CSS_COLOR_NAMES
+                .map(item => {
+                    const[color_hex, name] = item;
+                    const r = parseInt(color_hex.slice(0,2),16);
+                    const g = parseInt(color_hex.slice(2,4),16);
+                    const b = parseInt(color_hex.slice(4,6),16);
+                    return {
+                        name: name,
+                        color: new Color(`#${color_hex}`)
+                    };
+                });
 
-    // function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 
-    // function snap(){
-    //     const w=video.videoWidth,h=video.videoHeight;if(!w)return;
-    //     canvas.width=w;canvas.height=h;ctx.drawImage(video,0,0,w,h);
-    //     stopCam();
-    //     showShot();
-    // }
-
-    function showShot(){
-        stage.className='stage shot';
-        // $('start').hidden=true;
-        // $('snap').hidden=true;
-        // $('again').hidden=false;
-        $('mark').style.display='';
-    }
-
-    // $('start').onclick=startCam;
-    // $('snap').onclick=snap;
-    // $('again').onclick=()=>{stage.classList.remove('picked');startCam()};
-
-    $('file').onchange=e=>{
-        const f=e.target.files[0];if(!f)return;
-        const img=new Image();
-        img.onload=()=>{
-            const s=Math.min(1,1800/Math.max(img.width,img.height));
-            canvas.width=Math.round(img.width*s);canvas.height=Math.round(img.height*s);
-            ctx.drawImage(img,0,0,canvas.width,canvas.height);
-            URL.revokeObjectURL(img.src);
-            // stopCam();
-            showShot();
-            stage.classList.remove('picked');
-        };
-        img.onerror=()=>displayMessage('That file couldn’t be opened as an image.');
-        img.src=URL.createObjectURL(f);e.target.value='';
-    };
-
-    $('fileBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
-
-    /* ---------- Picking ---------- */
-    let current={};
-
-    function pick(ev){
-        const rect=canvas.getBoundingClientRect();
-        const cw=canvas.width,
-              ch=canvas.height,
-              scale=Math.min(rect.width/cw,rect.height/ch);
-        const dw=cw*scale,
-              dh=ch*scale,
-              ox=rect.left+(rect.width-dw)/2,
-              oy=rect.top+(rect.height-dh)/2;
-        let px=(ev.clientX-ox)/scale,
-            py=(ev.clientY-oy)/scale;
-        px=Math.max(0,Math.min(cw-1,px));
-        py=Math.max(0,Math.min(ch-1,py));
-        const r=Math.max(2,Math.round(Math.max(cw,ch)/400)); // average a small patch to reduce sensor noise
-        const x0=Math.max(0,Math.round(px)-r),
-              y0=Math.max(0,Math.round(py)-r);
-        const w=Math.min(cw-x0,r*2+1),
-              h=Math.min(ch-y0,r*2+1);
-        const d=ctx.getImageData(x0,y0,w,h).data;
-        let R=0,G=0,B=0,n=d.length/4;
-        for(let i=0;i<d.length;i+=4){
-            R+=d[i];
-            G+=d[i+1];
-            B+=d[i+2]
+        function getColorName(color){
+            let closest = _getColorName(color, NAMES);
+            let category = _getColorName(color, CSS_NAMES);
+            return {
+                best: closest.best,
+                second: closest.second,
+                exact: closest.exact,
+                category: `${category.best} - ${category.second}`
+            };
         }
-        R=Math.round(R/n);
-        G=Math.round(G/n);
-        B=Math.round(B/n);
-        const m=$('mark'),
-              sr=stage.getBoundingClientRect();
-        m.style.left=(ox-sr.left+px*scale)+'px';
-        m.style.top=(oy-sr.top+py*scale)+'px';
-        stage.classList.add('picked');
-        show({r: R, g: G, b: B});
-    }
 
-    function show(rgb) {
-        $('chip').hidden = false;
-        const hex = rgb2hex(rgb);
-        const color = new Color(hex);
-        const hsl = color.toString({format: 'hsl'});
-        const name = getColorName(color);
-        current = {
-            hex,
-            rgb: color.toString({format: 'rgb'}),
-            hsl: color.toString({format: 'hsl'})
+        function _getColorName(target, colors){
+            let best = null, 
+                best_distance = 1e9,
+                second = null,
+                second_distance = 1e9;
+
+            for (const color of colors) {
+                // Simple Euclidean distance in Lab space
+                // const distance = target.distance(color.color, "lab");
+                // Industry-standard perceptual difference (CIEDE2000)
+                const distance = target.deltaE(color.color, "2000")
+                if (distance < best_distance) {
+                    second = best;
+                    second_distance = best_distance;
+                    best = color;
+                    best_distance = distance;
+                }
+                else if (distance < second_distance) {
+                    second = color;
+                    second_distance = distance
+                }
+            }
+            return {
+                best: best.name,
+                second: second && second.name,
+                exact: best_distance < 4
+            };
+        }
+
+
+        /* ---------- Camera ---------- */
+        function displayMessage(message){
+            $('msg').textContent = message || '';
+            if (!$('msg').textContent) $('msg').hidden = true;
+        }
+
+        // async function startCam(){
+        //     msg('');
+        //     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Camera isn’t available here. Use “Choose photo” to take or pick one.');return}
+        //     try{
+        //         stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
+        //         video.srcObject=stream;await video.play();
+        //         stage.className='stage live';
+        //         // $('start').hidden=true;$('snap').hidden=false;$('again').hidden=true;
+        //     }catch(e){msg('Camera access was blocked. Allow it in your browser settings, or use “Choose photo”.')}
+        // }
+
+        // function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+
+        // function snap(){
+        //     const w=video.videoWidth,h=video.videoHeight;if(!w)return;
+        //     canvas.width=w;canvas.height=h;ctx.drawImage(video,0,0,w,h);
+        //     stopCam();
+        //     showShot();
+        // }
+
+        function showShot(){
+            stage.className='stage shot';
+            // $('start').hidden=true;
+            // $('snap').hidden=true;
+            // $('again').hidden=false;
+            $('mark').style.display='';
+        }
+
+        // $('start').onclick=startCam;
+        // $('snap').onclick=snap;
+        // $('again').onclick=()=>{stage.classList.remove('picked');startCam()};
+
+        $('file').onchange=e=>{
+            const f=e.target.files[0];if(!f)return;
+            const img=new Image();
+            img.onload=()=>{
+                const s=Math.min(1,1800/Math.max(img.width,img.height));
+                canvas.width=Math.round(img.width*s);canvas.height=Math.round(img.height*s);
+                ctx.drawImage(img,0,0,canvas.width,canvas.height);
+                URL.revokeObjectURL(img.src);
+                // stopCam();
+                showShot();
+                stage.classList.remove('picked');
+            };
+            img.onerror=()=>displayMessage('That file couldn’t be opened as an image.');
+            img.src=URL.createObjectURL(f);e.target.value='';
         };
-        $('sw').style.background = hex;
-        $('name').textContent = name.best;
-        $('category').textContent = name.category;
-        $('near').textContent = name.exact ? 
-            'Very close match' : 
-            'Closest named color' + ( name.second ? `. Also near ${name.second}.` : '.');
-        $('hex').textContent = hex;
-        $('rgb').textContent = color.toString({format: 'rgb'});
-        $('hsl').textContent = color.toString({format: 'hsl'});
-    }
 
-    // Attach canvas event listeners
-    canvas.addEventListener('pointerdown', (event) => {
-        picking = true;
-        canvas.setPointerCapture(event.pointerId);
-        pick(event);
-    });
-    canvas.addEventListener('pointermove', (event) => {
-        if (picking) pick(event);
-    });
-    ['pointerup', 'pointercancel'].forEach((eventName) => {
-        canvas.addEventListener(eventName, (event) => {
-            picking = false;
+        $('fileBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+
+        /* ---------- Picking ---------- */
+        let current={};
+
+        function pick(ev){
+            const rect=canvas.getBoundingClientRect();
+            const cw=canvas.width,
+                  ch=canvas.height,
+                  scale=Math.min(rect.width/cw,rect.height/ch);
+            const dw=cw*scale,
+                  dh=ch*scale,
+                  ox=rect.left+(rect.width-dw)/2,
+                  oy=rect.top+(rect.height-dh)/2;
+            let px=(ev.clientX-ox)/scale,
+                py=(ev.clientY-oy)/scale;
+            px=Math.max(0,Math.min(cw-1,px));
+            py=Math.max(0,Math.min(ch-1,py));
+            const r=Math.max(2,Math.round(Math.max(cw,ch)/400)); // average a small patch to reduce sensor noise
+            const x0=Math.max(0,Math.round(px)-r),
+                  y0=Math.max(0,Math.round(py)-r);
+            const w=Math.min(cw-x0,r*2+1),
+                  h=Math.min(ch-y0,r*2+1);
+            const d=ctx.getImageData(x0,y0,w,h).data;
+            let R=0,G=0,B=0,n=d.length/4;
+            for(let i=0;i<d.length;i+=4){
+                R+=d[i];
+                G+=d[i+1];
+                B+=d[i+2]
+            }
+            R=Math.round(R/n);
+            G=Math.round(G/n);
+            B=Math.round(B/n);
+            const m=$('mark'),
+                  sr=stage.getBoundingClientRect();
+            m.style.left=(ox-sr.left+px*scale)+'px';
+            m.style.top=(oy-sr.top+py*scale)+'px';
+            stage.classList.add('picked');
+            show({r: R, g: G, b: B});
+        }
+
+        function show(rgb) {
+            $('chip').hidden = false;
+            const hex = rgb2hex(rgb);
+            const color = new Color(hex);
+            const hsl = color.toString({format: 'hsl'});
+            const name = getColorName(color);
+            current = {
+                hex,
+                rgb: color.toString({format: 'rgb'}),
+                hsl: color.toString({format: 'hsl'})
+            };
+            $('sw').style.background = hex;
+            $('name').textContent = name.best;
+            $('category').textContent = name.category;
+            $('near').textContent = name.exact ? 
+                'Very close match' : 
+                'Closest named color' + ( name.second ? `. Also near ${name.second}.` : '.');
+            $('hex').textContent = hex;
+            $('rgb').textContent = color.toString({format: 'rgb'});
+            $('hsl').textContent = color.toString({format: 'hsl'});
+        }
+
+        // Attach canvas event listeners
+        canvas.addEventListener('pointerdown', (event) => {
+            picking = true;
+            canvas.setPointerCapture(event.pointerId);
+            pick(event);
         });
-    });
+        canvas.addEventListener('pointermove', (event) => {
+            if (picking) pick(event);
+        });
+        ['pointerup', 'pointercancel'].forEach((eventName) => {
+            canvas.addEventListener(eventName, (event) => {
+                picking = false;
+            });
+        });
 
-    // Attach copy button listeners
-    document.querySelectorAll('.cp').forEach(button => 
-        button.addEventListener('click', async (event) => {
-            const value = current[button.dataset.c];
-            if (!value) return;
-            try {
-                await navigator.clipboard.writeText(value);
-                const text = button.textContent;
-                button.textContent='Copied';
-                setTimeout(() => button.textContent = text, 1200);
-            }
-            catch(e){
-                displayMessage('Copy isn’t available here. Select the value instead.');
-            }
-        })
-    );
+        // Attach copy button listeners
+        document.querySelectorAll('.cp').forEach(button => 
+            button.addEventListener('click', async (event) => {
+                const value = current[button.dataset.c];
+                if (!value) return;
+                try {
+                    await navigator.clipboard.writeText(value);
+                    const text = button.textContent;
+                    button.textContent='Copied';
+                    setTimeout(() => button.textContent = text, 1200);
+                }
+                catch(e){
+                    displayMessage('Copy isn’t available here. Select the value instead.');
+                }
+            })
+        );
 
-    </script>
+        </script>
 </body>
 </html>
